@@ -1,0 +1,824 @@
+﻿/* ============================================================= */
+/* ==================== GENERAL APP STYLES ==================== */
+/* ============================================================= */
+
+body, html {
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #f0f4f9, #e0f7ff); /* Soft light-blue gradient */
+    color: #262626;
+    scroll-behavior: smooth;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+    transition: color 0.3s ease;
+}
+
+    a:hover {
+        color: #0095f6;
+    }
+
+h1, h2, h3, h4, h5, h6 {
+    font-weight: 600;
+}
+
+p {
+    line-height: 1.5;
+    color: #333;
+}
+
+/* ============================================================= */
+/* ==================== CARDS (POSTS / STORIES) ================ */
+/* ============================================================= */
+
+.card, .card-post, .card-story {
+    border-radius: 16px !important;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+    transition: all 0.3s ease;
+    background: linear-gradient(145deg, #ffffff, #f4f9ff); /* Subtle gradient */
+    position: relative;
+    overflow: hidden;
+}
+
+    .card:hover, .card-post:hover, .card-story:hover {
+        transform: translateY(-5px) scale(1.02);
+        box-shadow: 0 15px 35px rgba(0,0,0,0.18);
+    }
+
+    .card::before, .card-post::before, .card-story::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, rgba(0,149,246,0.05), rgba(0,200,81,0.05));
+        pointer-events: none;
+    }
+
+    .card-body img,
+    .card-body video,
+    .card-post .media-container img,
+    .card-post .media-container video {
+        border-radius: 12px;
+        object-fit: cover;
+        transition: transform 0.3s ease;
+    }
+
+        .card-body img:hover,
+        .card-body video:hover,
+        .card-post .media-container img:hover,
+        .card-post .media-container video:hover {
+            transform: scale(1.05);
+        }
+
+    .card-title, .card-post h5, .card-story h5 {
+        font-weight: 600;
+        font-size: 1.15rem;
+        color: #111;
+    }
+
+    .card-text, .card-post p, .card-story p {
+        font-size: 0.95rem;
+        color: #555;
+    }
+
+    .card-footer, .card-post .card-footer, .card-story .card-footer {
+        background: #fefefe;
+        border-top: none;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+/* ============================================================= */
+/* ==================== BUTTONS =============================== */
+/* ============================================================= */
+
+.btn {
+    font-weight: 500;
+    transition: all 0.3s ease;
+    border-radius: 50px;
+}
+
+/* Primary Gradient Button */
+.btn-primary {
+    background: linear-gradient(135deg, #0095f6, #00c851);
+    color: #fff;
+    border: none;
+    padding: 8px 20px;
+}
+
+    .btn-primary:hover {
+        background: linear-gradient(135deg, #007bb5, #00933b);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+    }
+
+/* Success Gradient Button */
+.btn-success {
+    background: linear-gradient(135deg, #00c851, #33d17a);
+    color: #fff;
+    border: none;
+    padding: 8px 20px;
+}
+
+    .btn-success:hover {
+        background: linear-gradient(135deg, #00933b, #22a362);
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.18);
+    }
+
+/* Danger Button */
+.btn-danger {
+    background: linear-gradient(135deg, #ff4444, #ff6b6b);
+    color: #fff;
+    border: none;
+    padding: 8px 20px;
+}
+
+    .btn-danger:hover {
+        background: linear-gradient(135deg, #cc0000, #ff4c4c);
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.18);
+    }
+
+/* Outline Button */
+.btn-outline-primary {
+    border: 2px solid #0095f6;
+    color: #0095f6;
+    background: transparent;
+    padding: 6px 18px;
+}
+
+    .btn-outline-primary:hover {
+        background: #0095f6;
+        color: #fff;
+    }
+
+/* ============================================================= */
+/* ==================== PROFILE =============================== */
+/* ============================================================= */
+
+.profile-header {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    margin-bottom: 20px;
+}
+
+    .profile-header img {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid #0095f6;
+        box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+        transition: transform 0.3s ease;
+    }
+
+        .profile-header img:hover {
+            transform: scale(1.07);
+        }
+
+.profile-stats {
+    display: flex;
+    gap: 2rem;
+}
+
+    .profile-stats span {
+        font-weight: 600;
+        color: #555;
+    }
+
+/* ============================================================= */
+/* ==================== SEARCH ================================ */
+/* ============================================================= */
+
+input[name="searchTerm"] {
+    border-radius: 50px;
+    padding-left: 20px;
+    height: 42px;
+    width: 300px;
+    border: 1px solid #dbdbdb;
+    background: #fff;
+    transition: all 0.3s ease;
+}
+
+    input[name="searchTerm"]:focus {
+        outline: none;
+        border-color: #0095f6;
+        box-shadow: 0 0 12px rgba(0,149,246,0.3);
+    }
+
+/* ============================================================= */
+/* ==================== LIKE BUTTON =========================== */
+/* ============================================================= */
+
+button.btn-link span {
+    font-size: 1.4rem;
+    cursor: pointer;
+    transition: transform 0.2s ease, color 0.3s ease;
+}
+
+    button.btn-link span:hover {
+        transform: scale(1.3);
+        color: #e74c3c;
+    }
+
+/* ============================================================= */
+/* ==================== MODALS ================================ */
+/* ============================================================= */
+
+.modal-content {
+    border-radius: 16px;
+    overflow: hidden;
+    background: linear-gradient(145deg, #ffffff, #f4f9ff);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+}
+
+.modal-header, .modal-footer {
+    border: none;
+}
+
+/* ============================================================= */
+/* ==================== FORMS ================================= */
+/* ============================================================= */
+
+.form-control, .form-select {
+    border-radius: 12px;
+    border: 1px solid #dbdbdb;
+    padding: 10px;
+    transition: all 0.3s ease;
+}
+
+    .form-control:focus, .form-select:focus {
+        border-color: #0095f6;
+        box-shadow: 0 0 10px rgba(0,149,246,0.3);
+    }
+
+/* ============================================================= */
+/* ==================== SCROLLABLE STORIES =================== */
+/* ============================================================= */
+
+.stories-row {
+    display: flex;
+    overflow-x: auto;
+    gap: 15px;
+    padding: 15px 0;
+}
+
+    .stories-row::-webkit-scrollbar {
+        height: 6px;
+    }
+
+    .stories-row::-webkit-scrollbar-thumb {
+        background: rgba(0,0,0,0.15);
+        border-radius: 3px;
+    }
+
+/* ============================================================= */
+/* ==================== GRADIENT STORY AVATAR ================= */
+/* ============================================================= */
+
+.story-avatar {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    padding: 3px;
+    background: linear-gradient(135deg, #0095f6, #00c851);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+    .story-avatar img {
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid #fff;
+    }
+
+/* ============================================================= */
+/* ==================== ALERTS / BADGES ======================= */
+/* ============================================================= */
+
+.alert {
+    border-radius: 12px;
+    padding: 12px 20px;
+    margin-bottom: 20px;
+    color: #fff;
+    font-weight: 500;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.alert-success {
+    background: linear-gradient(135deg, #00c851, #33d17a);
+}
+
+.alert-danger {
+    background: linear-gradient(135deg, #ff4444, #ff6b6b);
+}
+
+.alert-warning {
+    background: linear-gradient(135deg, #ffbb33, #ffcc66);
+}
+
+.alert-info {
+    background: linear-gradient(135deg, #33b5e5, #0095f6);
+}
+
+.alert:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+
+.badge {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 50px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    background: linear-gradient(135deg, #0095f6, #00c851);
+    color: #fff;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+    transition: all 0.3s ease;
+}
+
+    .badge:hover {
+        transform: scale(1.05);
+        box-shadow: 0 12px 25px rgba(0,0,0,0.2);
+    }
+
+/* ============================================================= */
+/* ==================== FLOATING ACTION BUTTON ================= */
+/* ============================================================= */
+
+.fab {
+    position: fixed;
+    bottom: 40px;
+    right: 40px;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #0095f6, #00c851);
+    color: #fff;
+    font-size: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    z-index: 999;
+}
+
+    .fab:hover {
+        transform: scale(1.1);
+        box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+    }
+
+/* ============================================================= */
+/* ==================== LIGHT / DARK MODE ===================== */
+/* ============================================================= */
+
+body.light-mode {
+    background: linear-gradient(135deg, #f0f4f9, #e0f7ff);
+    color: #262626;
+}
+
+    body.light-mode .card,
+    body.light-mode .modal-content {
+        background: linear-gradient(145deg, #ffffff, #f4f9ff);
+    }
+
+body.dark-mode {
+    background: linear-gradient(135deg, #1c1c1c, #2c2c2c);
+    color: #f0f0f0;
+}
+
+    body.dark-mode .card,
+    body.dark-mode .modal-content {
+        background: linear-gradient(145deg, #2c2c2c, #3a3a3a);
+        color: #f0f0f0;
+    }
+
+    body.dark-mode .btn-primary {
+        background: linear-gradient(135deg, #1a73e8, #34a853);
+        color: #fff;
+    }
+
+    body.dark-mode .btn-success {
+        background: linear-gradient(135deg, #34a853, #6ee56e);
+    }
+
+/* ============================================================= */
+/* ==================== TRANSITIONS & HOVER =================== */
+/* ============================================================= */
+
+a, button, .card, .btn, .badge {
+    transition: all 0.3s ease;
+}
+
+    a:hover, button:hover {
+        cursor: pointer;
+    }
+
+/* ============================================================= */
+/* ==================== RESPONSIVE =========================== */
+/* ============================================================= */
+
+@media (max-width: 768px) {
+    .profile-header {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    input[name="searchTerm"] {
+        width: 100%;
+        margin-bottom: 10px;
+    }
+
+    .feed {
+        margin: 10px;
+    }
+
+    .card, .card-post, .card-story {
+        margin-bottom: 20px;
+    }
+}
+
+/* ==================== DASHBOARD / APP ==================== */
+body, html {
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #f0f2f5, #e6f7ff);
+    color: #262626;
+    scroll-behavior: smooth;
+}
+
+/* ==================== HEADINGS ==================== */
+h2, h4, h5 {
+    color: #111;
+    font-weight: 600;
+}
+
+h2 {
+    font-size: 2rem;
+}
+
+/* ==================== SEARCH FORM ==================== */
+form input[name="searchTerm"] {
+    border-radius: 50px;
+    padding: 10px 20px;
+    height: 42px;
+    border: 1px solid #dbdbdb;
+    background: #fff;
+    transition: all 0.3s ease;
+}
+
+    form input[name="searchTerm"]:focus {
+        outline: none;
+        border-color: #0095f6;
+        box-shadow: 0 0 8px rgba(0,149,246,0.3);
+    }
+
+form button {
+    border-radius: 50px;
+}
+
+/* ==================== PROFILE / BUTTON ==================== */
+.btn-outline-primary {
+    border: 2px solid #0095f6;
+    color: #0095f6;
+    border-radius: 50px;
+    background: transparent;
+    transition: all 0.3s ease;
+}
+
+    .btn-outline-primary:hover {
+        background: #0095f6;
+        color: #fff;
+    }
+
+/* ==================== CARD STYLING ==================== */
+.card {
+    border-radius: 16px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(145deg, #ffffff, #f0f2f5);
+}
+
+    .card:hover {
+        transform: translateY(-5px) scale(1.02);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    }
+
+    .card h5 {
+        margin-top: 0.5rem;
+    }
+
+    .card img, .card video {
+        border-radius: 12px;
+        object-fit: cover;
+        transition: transform 0.3s ease;
+    }
+
+        .card img:hover, .card video:hover {
+            transform: scale(1.05);
+        }
+
+    /* ==================== STORY CARD GRADIENT ==================== */
+    .card.story-card {
+        background: linear-gradient(135deg, #ffe0b2, #ffcc80);
+    }
+
+    /* ==================== POST CARD GRADIENT ==================== */
+    .card.post-card {
+        background: linear-gradient(135deg, #b3e5fc, #81d4fa);
+    }
+
+/* ==================== LIKE BUTTON ==================== */
+button.btn-link span {
+    font-size: 1.4rem;
+    cursor: pointer;
+    transition: transform 0.2s ease, color 0.3s ease;
+}
+
+    button.btn-link span:hover {
+        transform: scale(1.3);
+    }
+
+/* ==================== FOLLOW / UNFOLLOW BUTTON ==================== */
+.btn-success, .btn-danger {
+    border-radius: 50px;
+    padding: 6px 18px;
+    color: #fff;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.btn-success {
+    background: linear-gradient(135deg, #00c851, #33d17a);
+}
+
+    .btn-success:hover {
+        background: linear-gradient(135deg, #00933b, #22a362);
+    }
+
+.btn-danger {
+    background: linear-gradient(135deg, #ff4444, #ff6b6b);
+}
+
+    .btn-danger:hover {
+        background: linear-gradient(135deg, #cc0000, #ff4c4c);
+    }
+
+/* ==================== COMMENTS ==================== */
+.comment-box {
+    border-radius: 12px;
+    border: 1px solid #dbdbdb;
+    padding: 10px 15px;
+    margin-top: 10px;
+    background: #fff;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    transition: all 0.3s ease;
+}
+
+    .comment-box:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
+
+.comment-author {
+    font-weight: 600;
+    color: #333;
+}
+
+.comment-text {
+    color: #555;
+    font-size: 0.95rem;
+}
+
+/* ==================== BADGES / ALERTS ==================== */
+.badge {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 50px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    background: linear-gradient(135deg, #0095f6, #00c851);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+}
+
+    .badge:hover {
+        transform: scale(1.05);
+        box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+    }
+
+/* ==================== RESPONSIVE ==================== */
+@media (max-width: 768px) {
+    .profile-header {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    input[name="searchTerm"] {
+        width: 100%;
+        margin-bottom: 10px;
+    }
+
+    .feed {
+        margin: 10px;
+    }
+}
+
+/* ==================== SCROLLBAR ==================== */
+::-webkit-scrollbar {
+    width: 10px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f0f2f5;
+    border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(0,0,0,0.15);
+    border-radius: 5px;
+    transition: background 0.3s ease;
+}
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: rgba(0,0,0,0.3);
+    }
+
+/* ==================== BUTTON HOVER TRANSITIONS ==================== */
+a, button, .card, .btn, .badge {
+    transition: all 0.3s ease;
+}
+
+    a:hover, button:hover {
+        cursor: pointer;
+    }
+
+/* ============================================================= */
+/* ==================== MY STORIES PAGE ======================== */
+/* ============================================================= */
+
+/* Page heading */
+h2.mb-4 {
+    font-size: 2rem;
+    font-weight: 600;
+    color: #111;
+}
+
+/* Story card enhancements */
+.card {
+    border-radius: 18px !important;
+    overflow: hidden;
+    background: linear-gradient(145deg, #ffffff, #f4f9ff);
+}
+
+/* Card body spacing */
+.card-body {
+    padding: 1.25rem;
+}
+
+/* Media container polish */
+.card img,
+.card video {
+    border-radius: 14px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+    transition: transform 0.3s ease;
+}
+
+    .card img:hover,
+    .card video:hover {
+        transform: scale(1.03);
+    }
+
+/* Story title */
+.card-title {
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin-top: 0.75rem;
+    color: #111;
+}
+
+/* Story description */
+.card-text {
+    font-size: 0.95rem;
+    color: #555;
+}
+
+    /* Expiry text */
+    .card-text small {
+        color: #777;
+    }
+
+/* Status badge override (uses your gradient style) */
+.badge.bg-info {
+    background: linear-gradient(135deg, #33b5e5, #0095f6) !important;
+    color: #fff !important;
+    padding: 6px 14px;
+    font-size: 0.75rem;
+    border-radius: 50px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+/* Action buttons spacing */
+.card-body .btn-sm {
+    padding: 6px 14px;
+    border-radius: 50px;
+}
+
+/* Edit mode form */
+.card-body form label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #444;
+}
+
+/* Edit inputs */
+.card-body form .form-control,
+.card-body form .form-select {
+    border-radius: 12px;
+    font-size: 0.9rem;
+}
+
+/* Edit mode background hint */
+#editForm-1,
+[id^="editForm-"] {
+    background: linear-gradient(145deg, #f9fbff, #eef6ff);
+    border-radius: 16px;
+}
+
+/* Edit mode transition */
+#cardView-1,
+[id^="cardView-"],
+#editForm-1,
+[id^="editForm-"] {
+    transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+/* Button alignment polish */
+.card-body .d-flex.justify-content-between {
+    gap: 10px;
+}
+
+/* Empty state */
+p {
+    font-size: 1rem;
+    color: #666;
+}
+
+/* Responsive tweaks */
+@media (max-width: 768px) {
+    .card-title {
+        font-size: 1.05rem;
+    }
+
+    .card-body {
+        padding: 1rem;
+    }
+}
+
+/* ==================== NAVBAR ENHANCEMENTS ==================== */
+
+.navbar {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    backdrop-filter: blur(10px);
+}
+
+    /* Active nav link indicator */
+    .navbar .nav-link.active {
+        color: #0095f6 !important;
+        position: relative;
+    }
+
+        .navbar .nav-link.active::after {
+            content: "";
+            position: absolute;
+            bottom: -6px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #0095f6, #00c851);
+        }

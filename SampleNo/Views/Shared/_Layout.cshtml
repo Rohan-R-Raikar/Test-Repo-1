@@ -1,0 +1,256 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Threads</title>
+
+    <!-- Bootstrap -->
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <!-- App Styles -->
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/SampleNo.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/custom.css" asp-append-version="true" />
+
+    <style>
+        /* ==================== NAVBAR ENHANCEMENT ==================== */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            backdrop-filter: blur(8px);
+            transition: all 0.3s ease;
+        }
+
+            .navbar .nav-link.active {
+                color: #0095f6 !important;
+                position: relative;
+            }
+
+                .navbar .nav-link.active::after {
+                    content: "";
+                    position: absolute;
+                    bottom: -5px;
+                    left: 0;
+                    width: 100%;
+                    height: 3px;
+                    border-radius: 10px;
+                    background: linear-gradient(135deg, #0095f6, #00c851);
+                }
+
+        /* ==================== CARD ENTRANCE & HOVER ==================== */
+        .card {
+            border-radius: 16px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: fadeUp 0.45s ease both;
+        }
+
+            .card:hover {
+                transform: translateY(-5px) scale(1.02);
+                box-shadow: 0 15px 35px rgba(0,0,0,0.18);
+            }
+
+        @@keyframes fadeUp {
+            from
+
+        {
+            opacity: 0;
+            transform: translateY(12px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        }
+
+        /* ==================== FAB BUTTON ==================== */
+        .fab {
+            position: fixed;
+            bottom: 40px;
+            right: 40px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #0095f6, #00c851);
+            color: #fff;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 999;
+        }
+
+            .fab:hover {
+                transform: scale(1.1);
+                box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+            }
+
+        /* ==================== EMPTY STATE ==================== */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            opacity: 0.85;
+        }
+
+            .empty-state h5 {
+                font-weight: 600;
+                margin-top: 15px;
+                color: #111;
+            }
+
+            .empty-state p {
+                color: #666;
+            }
+
+            .empty-state a.btn {
+                margin-top: 15px;
+                border-radius: 50px;
+                padding: 8px 20px;
+            }
+    </style>
+</head>
+
+<body class="light-mode">
+
+    <!-- ==================== NAVBAR ==================== -->
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-light px-3 shadow-sm"
+             style="background: linear-gradient(135deg, #ffffff, #f4f9ff);">
+
+            <div class="container-fluid">
+
+                <!-- Brand -->
+                <a class="navbar-brand fw-bold text-primary"
+                   asp-area="" asp-controller="Home" asp-action="Index">
+                    Threads
+                </a>
+
+                <!-- Mobile Toggle -->
+                <button class="navbar-toggler" type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#mainNavbar"
+                        aria-controls="mainNavbar"
+                        aria-expanded="false"
+                        aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Navbar Content -->
+                <div class="collapse navbar-collapse" id="mainNavbar">
+
+                    @if (User.Identity != null && User.Identity.IsAuthenticated)
+                    {
+                        <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-lg-2">
+                            <li class="nav-item">
+                                <a class="nav-link fw-medium active"
+                                   asp-controller="Dashboard" asp-action="Index">
+                                    Dashboard
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link fw-medium"
+                                   asp-controller="Profile" asp-action="MyStories">
+                                    My Stories
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link fw-medium"
+                                   asp-controller="Profile" asp-action="MyPosts">
+                                    My Posts
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link fw-medium"
+                                   asp-controller="Profile" asp-action="AddStory">
+                                    Add Story
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link fw-medium"
+                                   asp-controller="Profile" asp-action="AddPost">
+                                    Add Post
+                                </a>
+                            </li>
+                        </ul>
+                    }
+
+                    <!-- Right Menu -->
+                    <ul class="navbar-nav align-items-center gap-2">
+                        @if (User.Identity != null && User.Identity.IsAuthenticated)
+                        {
+                            <li class="nav-item">
+                                <span class="badge">
+                                    @User.Identity.Name
+                                </span>
+                            </li>
+
+                            <li class="nav-item">
+                                <form asp-area="Identity"
+                                      asp-page="/Account/Logout"
+                                      asp-route-returnUrl="/"
+                                      method="post">
+                                    <button type="submit"
+                                            class="btn btn-outline-primary btn-sm">
+                                        Logout
+                                    </button>
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="btn btn-outline-primary btn-sm"
+                                   asp-area="Identity"
+                                   asp-page="/Account/Login">
+                                    Login
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="btn btn-primary btn-sm"
+                                   asp-area="Identity"
+                                   asp-page="/Account/Register">
+                                    Register
+                                </a>
+                            </li>
+                        }
+                    </ul>
+
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main class="container py-4">
+        @RenderBody()
+
+        <!-- Example empty state -->
+        <div class="empty-state">
+            <div style="font-size: 3rem;">📭</div>
+            <h5>No posts yet</h5>
+            <p>Start sharing your moments with the world ✨</p>
+            <a asp-controller="Profile" asp-action="AddPost" class="btn btn-primary">
+                Create your first post
+            </a>
+        </div>
+    </main>
+
+    <!-- ==================== FAB BUTTON ==================== -->
+    <a asp-controller="Profile" asp-action="AddPost" class="fab">+</a>
+
+    <!-- ==================== SCRIPTS ==================== -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>

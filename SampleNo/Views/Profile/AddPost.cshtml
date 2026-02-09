@@ -1,0 +1,96 @@
+﻿@model SampleNo.Models.PostDto
+@{
+    ViewData["Title"] = "Add Post";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7 col-md-9">
+
+            <div class="card shadow-sm border-0">
+                <!-- Header -->
+                <div class="card-body text-center border-bottom">
+                    <h4 class="mb-0">📝 Add New Post</h4>
+                    <p class="text-muted mt-1 mb-0">Share something with your audience</p>
+                </div>
+
+                <!-- Form -->
+                <div class="card-body">
+                    <form asp-action="AddPost" method="post" enctype="multipart/form-data">
+
+                        <!-- Title -->
+                        <div class="mb-3">
+                            <label asp-for="Title" class="form-label fw-semibold"></label>
+                            <input asp-for="Title" class="form-control" placeholder="Enter post title" />
+                            <span asp-validation-for="Title" class="text-danger"></span>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="mb-3">
+                            <label asp-for="Description" class="form-label fw-semibold"></label>
+                            <textarea asp-for="Description"
+                                      class="form-control"
+                                      rows="4"
+                                      placeholder="Write something meaningful..."></textarea>
+                            <span asp-validation-for="Description" class="text-danger"></span>
+                        </div>
+
+                        <!-- Status -->
+                        <div class="mb-3">
+                            <label asp-for="Status" class="form-label fw-semibold"></label>
+                            <select asp-for="Status"
+                                    class="form-select"
+                                    id="statusSelect">
+                                <option value="0">Draft</option>
+                                <option value="1">Scheduled</option>
+                                <option value="2">Published</option>
+                                <option value="3">Archived</option>
+                            </select>
+                            <span asp-validation-for="Status" class="text-danger"></span>
+                        </div>
+
+                        <!-- Publish At -->
+                        <div class="mb-3" id="publishAtContainer" style="display:none;">
+                            <label asp-for="PublishAt" class="form-label fw-semibold"></label>
+                            <input asp-for="PublishAt"
+                                   class="form-control"
+                                   type="datetime-local" />
+                            <span asp-validation-for="PublishAt" class="text-danger"></span>
+                        </div>
+
+                        <!-- Media Upload -->
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">Media (Image or Video)</label>
+                            <input type="file"
+                                   name="mediaFile"
+                                   class="form-control"
+                                   accept="image/*,video/*" />
+                            <small class="text-muted d-block mt-1">
+                                Optional • Images or videos supported
+                            </small>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="d-flex justify-content-between align-items-center">
+                            <a asp-action="Index" class="btn btn-outline-primary">
+                                Cancel
+                            </a>
+                            <button type="submit" class="btn btn-success px-4">
+                                Post
+                            </button>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('statusSelect').addEventListener('change', function () {
+        const publishContainer = document.getElementById('publishAtContainer');
+        publishContainer.style.display = this.value === "1" ? 'block' : 'none';
+    });
+</script>
