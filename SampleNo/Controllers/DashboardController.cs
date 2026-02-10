@@ -17,14 +17,15 @@ namespace SampleNo.Controllers
         private readonly IStoryService _storyService;
         private readonly ILikeService _likeService;
         private readonly ILogger<DashboardController> _logger;
-
+        private readonly IMessageService _messageService;
         public DashboardController(
             ILogger<DashboardController> logger,
             IApplicationUserService userService,
             IFollowService followService,
             IPostService postService,
             IStoryService storyService,
-            ILikeService likeService)
+            IMessageService messageService,
+        ILikeService likeService)
         {
             _applicationUserService = userService;
             _followService = followService;
@@ -32,7 +33,41 @@ namespace SampleNo.Controllers
             _storyService = storyService;
             _likeService = likeService;
             _logger = logger;
+            _messageService = messageService;
         }
+
+        [HttpGet]
+        public async Task<IActionResult> Chat(string targetUserId)
+        {
+            var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(currentUserId)) return Unauthorized();
+
+            var isFollowing = await _followService.IsfollowUserAsync(currentUserId, targetUserId);
+            if (!isFollowing) return Forbid();
+
+            var messages = await _messageService.GetConversationAsync(currentUserId, targetUserId);
+
+            return PartialView("_ChatPartial", messages);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> FollowingForChat()
+        {
+            var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(currentUserId))
+                return Unauthorized();
+
+            var followings = await _followService.GetFollowingAsync(currentUserId);
+
+            var users = followings.Select(f => new
+            {
+                userId = f.FolloweeId,
+                userName = f.FolloweeId
+            }).ToList();
+
+            return Json(users);
+        }
+
 
         public async Task<IActionResult> Index(string searchTerm = "")
         {

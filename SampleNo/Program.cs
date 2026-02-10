@@ -33,6 +33,7 @@ builder.Services.AddScoped<IApplicationUserRepository, ApplicationUserRepository
 builder.Services.AddScoped<ILikeRepository, LikeRepository>();
 builder.Services.AddScoped<IPostRepository, PostRepository>();
 builder.Services.AddScoped<IStoryRepository, StoryRepository>();
+builder.Services.AddScoped<IMessageRepository, MessageRepository>()
 
 //Injecting All Services
 builder.Services.AddScoped<IFollowService, FollowService>();
@@ -40,6 +41,9 @@ builder.Services.AddScoped<IApplicationUserService, ApplicationUserService>();
 builder.Services.AddScoped<ILikeService, LikeService>();
 builder.Services.AddScoped<IPostService, PostService>();
 builder.Services.AddScoped<IStoryService, StoryService>();
+builder.Services.AddScoped<IMessageService, MessageService>();
+
+builder.Services.AddSignalR();
 
 // Connection to Database
 builder.Services.AddDbContext<ApplicationDbContext>(options =>

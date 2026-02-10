@@ -127,6 +127,60 @@
         .empty-state p {
             color: #666;
         }
+
+    /* ==================== CHAT ==================== */
+    .chat-circle {
+        position: fixed;
+        bottom: 20px;
+        left: 20px;
+        width: 55px;
+        height: 55px;
+        background: #0d6efd;
+        color: white;
+        font-size: 26px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        z-index: 9999;
+    }
+
+    .chat-popup {
+        position: fixed;
+        bottom: 90px;
+        left: 20px;
+        width: 320px;
+        height: 420px;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        display: flex;
+        flex-direction: column;
+        z-index: 9999;
+    }
+
+    .chat-header {
+        padding: 10px;
+        background: #0d6efd;
+        color: white;
+        display: flex;
+        justify-content: space-between;
+    }
+
+    .chat-body {
+        flex: 1;
+        padding: 10px;
+        overflow-y: auto;
+    }
+
+    .chat-footer {
+        display: flex;
+        padding: 10px;
+        gap: 5px;
+    }
+
 </style>
 
 <div class="d-flex justify-content-between align-items-center mb-4">
@@ -241,6 +295,24 @@ else
 {
 }
 
+<!-- CHAT FLOAT BUTTON -->
+<div id="chatCircle" class="chat-circle">💬</div>
+
+<div id="chatPopup" class="chat-popup d-none">
+    <div class="chat-header">
+        <span id="chatUserName">Chats</span>
+        <button onclick="closeChat()">✖</button>
+    </div>
+
+    <div id="chatMessages" class="chat-body"></div>
+
+    <div class="chat-footer">
+        <input type="text" id="chatInput" class="form-control" placeholder="Type..." />
+        <button class="btn btn-primary" onclick="sendChatMessage()">Send</button>
+    </div>
+</div>
+
+
 <!-- ==================== STORY MODAL ==================== -->
 <div class="modal fade" id="storyModal" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
@@ -303,4 +375,100 @@ else
             $('#storyModal').modal('show');
         });
     });
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.5/signalr.min.js"></script>
+
+<script>
+    let selectedUserId = null;
+
+    const connection = new signalR.HubConnectionBuilder()
+        .withUrl("/chatHub")
+        .build();
+
+    connection.on("ReceiveMessage", function (data) {
+
+        const isMine = data.senderId !== selectedUserId;
+
+        $('#chatMessages').append(`
+            <div style="text-align:${isMine ? 'right' : 'left'}; margin-bottom:6px;">
+                <span style="
+                    display:inline-block;
+                    padding:8px 12px;
+                    border-radius:12px;
+                    background:${isMine ? '#0d6efd' : '#e9ecef'};
+                    color:${isMine ? 'white' : 'black'};
+                ">
+                    ${data.message}
+                </span>
+            </div>
+        `);
+
+        $('#chatMessages').scrollTop($('#chatMessages')[0].scrollHeight);
+    });
+
+    connection.start();
+
+    $('#chatCircle').click(function () {
+
+        $('#chatPopup').toggleClass('d-none');
+        $('#chatMessages').html('Loading...');
+
+        $.get('/Dashboard/FollowingForChat', function (users) {
+
+            let html = '';
+            users.forEach(u => {
+                html += `
+                    <div style="padding:8px; cursor:pointer; border-bottom:1px solid #eee"
+                         onclick="openChat('${u.userId}', '${u.userName}')">
+                        ${u.userName}
+                    </div>
+                `;
+            });
+
+            $('#chatMessages').html(html);
+        });
+    });
+
+    function openChat(userId, userName) {
+        selectedUserId = userId;
+        $('#chatUserName').text(userName);
+        $('#chatMessages').html('');
+
+        $.get('/Dashboard/Chat', { targetUserId: userId }, function (messages) {
+
+            messages.forEach(m => {
+                const isMine = m.senderId !== userId;
+
+                $('#chatMessages').append(`
+                    <div style="text-align:${isMine ? 'right' : 'left'}; margin-bottom:6px;">
+                        <span style="
+                            display:inline-block;
+                            padding:8px 12px;
+                            border-radius:12px;
+                            background:${isMine ? '#0d6efd' : '#e9ecef'};
+                            color:${isMine ? 'white' : 'black'};
+                        ">
+                            ${m.text}
+                        </span>
+                    </div>
+                `);
+            });
+
+            $('#chatMessages').scrollTop($('#chatMessages')[0].scrollHeight);
+        });
+    }
+
+    function sendChatMessage() {
+        const text = $('#chatInput').val();
+        if (!text || !selectedUserId) return;
+
+        connection.invoke("SendMessage", selectedUserId, text);
+        $('#chatInput').val('');
+    }
+
+    function closeChat() {
+        $('#chatPopup').addClass('d-none');
+        selectedUserId = null;
+    }
 </script>
