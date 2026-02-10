@@ -130,9 +130,9 @@
 
     /* ==================== CHAT ==================== */
     .chat-circle {
-        position: fixed;
-        bottom: 20px;
-        left: 20px;
+        position: sticky; /* instead of fixed */
+        bottom: 20px; /* distance from bottom of container */
+        left: 20px; /* distance from left */
         width: 55px;
         height: 55px;
         background: #0d6efd;
@@ -147,10 +147,12 @@
         z-index: 9999;
     }
 
+    /* chat popup */
     .chat-popup {
-        position: fixed;
-        bottom: 90px;
-        left: 20px;
+        position: sticky; /* changed from fixed */
+        bottom: 90px; /* distance from bottom of container */
+        /* float: right; /* sticks to right side */ */
+        float:left;
         width: 320px;
         height: 420px;
         background: white;
@@ -161,6 +163,7 @@
         z-index: 9999;
     }
 
+    /* header, body, footer stay same */
     .chat-header {
         padding: 10px;
         background: #0d6efd;
@@ -180,6 +183,7 @@
         padding: 10px;
         gap: 5px;
     }
+
 
 </style>
 
@@ -225,11 +229,12 @@
             var firstStory = userStories.First();
 
             <div class="story-avatar-wrapper">
-                <img src="@firstStory.ThumbnailUrl ?? " /images/default-profile.png""
+                <img src="@(firstStory.ThumbnailUrl ?? "/images/default-profile.png")"
                      class="story-avatar rounded-circle @((userStories.Any()) ? "story-available" : "")"
                      data-toggle="modal"
                      data-target="#storyModal"
                      data-userid="@userId" />
+
                 <div class="story-username mt-1">@firstStory.UserName</div>
             </div>
         }
@@ -335,47 +340,103 @@ else
         </div>
     </div>
 </div>
-
+<script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
 <script>
-    $(document).ready(function(){
-        $('.story-avatar').click(function(){
+    $(document).ready(function () {
+
+        console.log("✅ Document ready");
+
+        $('.story-avatar').click(function () {
+
+            console.log("🟢 Story avatar clicked");
+            console.log("Clicked element:", this);
+
             var userId = $(this).data('userid');
+            console.log("👤 UserId from data-userid:", userId);
+
             var stories = @Html.Raw(Json.Serialize(Model.FollowedUserStory));
-            var userStories = stories.filter(s => s.UserId === userId);
+            console.log("📦 All stories from server:", stories);
+            console.log("📦 Total stories count:", stories.length);
+
+            var userStories = stories.filter(s => s.userId === userId);
+
+            console.log("🎯 Filtered stories for this user:", userStories);
+            console.log("🎯 User stories count:", userStories.length);
+
+            if (userStories.length === 0) {
+                console.warn("⚠️ NO STORIES FOUND FOR USER:", userId);
+            }
 
             var carouselInner = $('#storyCarousel .carousel-inner');
+            console.log("🎠 Carousel inner element:", carouselInner);
+
             carouselInner.empty();
+            console.log("🧹 Carousel cleared");
 
             userStories.forEach((story, index) => {
-                var activeClass = index === 0 ? 'active' : '';
-                var mediaHtml = '';
 
-                if(story.MediaType === 1){ // Image
-                    mediaHtml = `<img src="${story.MediaUrl}" class="d-block w-100 story-media-content" />`;
-                } else if(story.MediaType === 2){ // Video
-                    mediaHtml = `<video class="d-block w-100 story-media-content" autoplay muted>
-                                    <source src="${story.MediaUrl}" type="video/mp4" />
-                                 </video>`;
-                }
+                console.log(`📖 Processing story #${index}`, story);
+
+                var activeClass = index === 0 ? 'active' : '';
+                console.log("➡️ Active class:", activeClass);
+
+                var mediaHtml = '';
+                console.log("🎬 MediaType:", story.MediaType);
+                console.log("🎬 MediaUrl:", story.MediaUrl);
+
+    if (story.mediaType === 1) {
+        console.log("🖼️ Image story detected");
+        mediaHtml = `<img src="${story.mediaUrl}" class="d-block w-100" />`;
+    }
+    else if (story.mediaType === 2) {
+        console.log("🎥 Video story detected");
+        mediaHtml = `
+            <video class="d-block w-100" controls autoplay muted>
+                <source src="${story.mediaUrl}" type="video/mp4" />
+            </video>`;
+    }
+    else {
+        console.log("📝 Text-only story detected");
+        mediaHtml = `
+            <div class="d-flex align-items-center justify-content-center text-center p-5"
+                 style="min-height:300px;background:#f8f9fa;">
+                <div>
+                    <h5>${story.storyTitle ?? ''}</h5>
+                    <p>${story.storyBody ?? ''}</p>
+                </div>
+            </div>`;
+    }
+
+
+                console.log("🧩 Generated mediaHtml:", mediaHtml);
 
                 carouselInner.append(`
                     <div class="carousel-item ${activeClass}">
                         ${mediaHtml}
                         <div class="carousel-caption d-none d-md-block">
-                            <h5>${story.StoryTitle}</h5>
-                            <p>${story.StoryBody}</p>
+                            <h5>${story.StoryTitle || ''}</h5>
+                            <p>${story.StoryBody || ''}</p>
                         </div>
                     </div>
                 `);
+
+                console.log("✅ Carousel item appended for index:", index);
             });
 
-            if(userStories.length > 0)
+            if (userStories.length > 0) {
+                console.log("👤 Setting modal username:", userStories[0].UserName);
                 $('#storyModal .story-username-modal').text(userStories[0].UserName);
+            }
 
+            console.log("🚀 Opening story modal");
             $('#storyModal').modal('show');
+
+            console.log("🎉 Story modal shown successfully");
         });
+
     });
 </script>
+
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.5/signalr.min.js"></script>
 
@@ -388,7 +449,7 @@ else
 
     connection.on("ReceiveMessage", function (data) {
 
-        const isMine = data.senderId !== selectedUserId;
+        const isMine = data.senderId === selectedUserId; // fix logic too
 
         $('#chatMessages').append(`
             <div style="text-align:${isMine ? 'right' : 'left'}; margin-bottom:6px;">
@@ -399,7 +460,7 @@ else
                     background:${isMine ? '#0d6efd' : '#e9ecef'};
                     color:${isMine ? 'white' : 'black'};
                 ">
-                    ${data.message}
+                    ${data.text}  <!-- change from data.message -->
                 </span>
             </div>
         `);
@@ -438,7 +499,7 @@ else
         $.get('/Dashboard/Chat', { targetUserId: userId }, function (messages) {
 
             messages.forEach(m => {
-                const isMine = m.senderId !== userId;
+                const isMine = m.senderId !== selectedUserId;
 
                 $('#chatMessages').append(`
                     <div style="text-align:${isMine ? 'right' : 'left'}; margin-bottom:6px;">

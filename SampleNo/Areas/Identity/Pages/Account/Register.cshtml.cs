@@ -149,10 +149,17 @@ namespace SampleNo.Areas.Identity.Pages.Account
             return Page();
         }
 
+
         private ApplicationUser CreateUser()
         {
             try
             {
+                var user = Activator.CreateInstance<ApplicationUser>();
+                user.Email = Input.Email;
+                user.IsDeleted = false;
+                user.Membership = MemberShip_Plans.Normal;
+                user.ProfileImageUrl = null;
+
                 return Activator.CreateInstance<ApplicationUser>();
             }
             catch

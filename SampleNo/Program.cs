@@ -8,6 +8,7 @@ using SampleNo;
 using SampleNo.Data;
 using SampleNo.Entity;
 using SampleNo.Extensions;
+using SampleNo.Hubs;
 using SampleNo.Jobs;
 using SampleNo.Repositories;
 using SampleNo.Repositories.IRepositories;
@@ -33,7 +34,7 @@ builder.Services.AddScoped<IApplicationUserRepository, ApplicationUserRepository
 builder.Services.AddScoped<ILikeRepository, LikeRepository>();
 builder.Services.AddScoped<IPostRepository, PostRepository>();
 builder.Services.AddScoped<IStoryRepository, StoryRepository>();
-builder.Services.AddScoped<IMessageRepository, MessageRepository>()
+builder.Services.AddScoped<IMessageRepository, MessageRepository>();
 
 //Injecting All Services
 builder.Services.AddScoped<IFollowService, FollowService>();
@@ -197,6 +198,7 @@ app.MapControllerRoute(
     pattern: "{controller=Dashboard}/{action=Index}/{id?}");
 app.MapRazorPages();
 
+app.MapHub<ChatHub>("/chatHub");
 
 /////////////////////////////Just for Minimal Api's
 //app.MapFollowEndpoints();

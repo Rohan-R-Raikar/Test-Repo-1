@@ -4,6 +4,7 @@ using Microsoft.Extensions.Hosting;
 using SampleNo.Entity;
 using SampleNo.Models;
 using SampleNo.Services.IServices;
+using System.Linq;
 using System.Security.Claims;
 
 namespace SampleNo.Controllers
@@ -47,7 +48,15 @@ namespace SampleNo.Controllers
 
             var messages = await _messageService.GetConversationAsync(currentUserId, targetUserId);
 
-            return PartialView("_ChatPartial", messages);
+            var result = messages.Select(m => new {
+                senderId = m.SenderId,
+                receiverId = m.ReceiverId,
+                text = m.Text,
+                sentAt = m.SentAt
+            });
+
+            return Json(result);
+
         }
 
         [HttpGet]
@@ -57,16 +66,35 @@ namespace SampleNo.Controllers
             if (string.IsNullOrEmpty(currentUserId))
                 return Unauthorized();
 
+            // 1. Get all followings
             var followings = await _followService.GetFollowingAsync(currentUserId);
 
-            var users = followings.Select(f => new
+            if (followings == null || !followings.Any())
+                return Json(new List<object>());
+
+            // 2. Get all followee IDs
+            var followeeIds = followings.Select(f => f.FolloweeId).ToList();
+
+            // 3. Fetch all followees in one go
+            var followeeUsers = await _applicationUserService.GetAllUserAsync(); // get all users
+            var followeeMap = followeeUsers
+                .Where(u => followeeIds.Contains(u.Id.ToString()))
+                .ToDictionary(u => u.Id.ToString());
+
+            // 4. Map only needed info
+            var users = followings.Select(f =>
             {
-                userId = f.FolloweeId,
-                userName = f.FolloweeId
+                var user = followeeMap[f.FolloweeId];
+                return new
+                {
+                    userId = user.Id,
+                    userName = user.Email
+                };
             }).ToList();
 
             return Json(users);
         }
+
 
 
         public async Task<IActionResult> Index(string searchTerm = "")
@@ -112,11 +140,16 @@ namespace SampleNo.Controllers
                 }
 
                 var allStories = new List<StoryViewModel>();
+                var allUserss = await _applicationUserService.GetAllUserAsync();
+
                 foreach (var userId in followedUserIds)
                 {
                     var stories = await _storyService.GetStoryByUserIdAsyncNOTEXPIRED(userId);
                     if (stories != null)
                     {
+                        var user = allUserss.FirstOrDefault(u => u.Id.ToString() == userId.ToString());
+                        var userName = user?.Email ?? "Unknown";
+
                         foreach (var story in stories)
                         {
                             allStories.Add(new StoryViewModel
@@ -125,7 +158,7 @@ namespace SampleNo.Controllers
                                 StoryTitle = story.Title,
                                 StoryBody = story.Description,
                                 UserId = story.UserId,
-                                UserName = story.UserId,
+                                UserName = userName,
                                 Status = story.Status,
                                 ExpiresAt = story.ExpireAt ?? DateTime.UtcNow,
                                 IsFollowing = true,
@@ -133,11 +166,16 @@ namespace SampleNo.Controllers
                                 IsLikedByCurrentUser = await _likeService.IsLikedAsync(currrentUserId, story.Id.ToString(), LikeTargetType.Story),
                                 MediaUrl = story.MediaUrl,
                                 MediaType = story.MediaType,
-                                ThumbnailUrl = story.ThumbnailUrl,
+                                ThumbnailUrl = story.ThumbnailUrl
                             });
                         }
-                    }                    
+                    }
                 }
+
+                var groupedStories = allStories
+                    .GroupBy(s => s.UserId)
+                    .ToDictionary(g => g.Key, g => g.ToList());
+
                 List<UserSearchViewModel> searchedUsers = new();
 
                 if (!string.IsNullOrWhiteSpace(searchTerm))
@@ -145,15 +183,16 @@ namespace SampleNo.Controllers
                     var allUsers = await _applicationUserService.GetAllUserAsync();
 
                     searchedUsers = allUsers
-                        .Where(u => u.Id.ToString() != currrentUserId &&
-                                    u.Email.Contains(searchTerm, StringComparison.OrdinalIgnoreCase))
-                        .Select(u => new UserSearchViewModel
-                        {
-                            UserId = u.Id.ToString(),
-                            Email = u.Email,
-                            IsFollowing = followedUserIds.Contains(u.Id.ToString())
-                        })
-                        .ToList();
+                                    .Where(u => u.Id.ToString() != currrentUserId &&             // Exclude the current user
+                                                !string.IsNullOrWhiteSpace(u.Email) &&            // Exclude users with null or whitespace emails
+                                                u.Email.Contains(searchTerm, StringComparison.OrdinalIgnoreCase)) // Search by email using the searchTerm
+                                    .Select(u => new UserSearchViewModel
+                                    {
+                                        UserId = u.Id.ToString(),
+                                        Email = u.Email,                                        // Only include users with valid emails
+                                        IsFollowing = followedUserIds.Contains(u.Id.ToString())  // Check if the current user is following this user
+                                    })
+                                    .ToList();
                 }
 
 
@@ -163,6 +202,7 @@ namespace SampleNo.Controllers
                     CurrentUserId = currrentUserId,
                     FollowedUserPost = allPosts,
                     FollowedUserStory = allStories,
+                    FollowedUserStoriesGrouped = groupedStories,
                     SearchedUsers = searchedUsers
                 };
 

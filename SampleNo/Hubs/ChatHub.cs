@@ -6,7 +6,6 @@ using System.Security.Claims;
 
 namespace SampleNo.Hubs
 {
-    [Authorize]
     public class ChatHub : Hub
     {
         private readonly IMessageService _messageService;

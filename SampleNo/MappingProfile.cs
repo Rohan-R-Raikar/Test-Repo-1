@@ -23,6 +23,7 @@ namespace SampleNo
             CreateMap<Like, LikeDto>();
             CreateMap<LikeDto, Like>();
 
+            CreateMap<Message, MessageDto>();
         }
     }
 }
