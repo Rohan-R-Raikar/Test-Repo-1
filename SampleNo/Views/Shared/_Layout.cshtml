@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Threads</title>
+    <title>@ViewData["Title"] - InThra</title>
 
     <!-- Bootstrap -->
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
@@ -12,6 +12,13 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/SampleNo.styles.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/custom.css" asp-append-version="true" />
+    <!-- Favicon -->
+    <link rel="apple-touch-icon" sizes="180x180" href="~/Images/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="~/Images/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="~/Images/favicon-16x16.png">
+    <link rel="icon" type="image/x-icon" href="~/Images/favicon.ico">
+    <link rel="manifest" href="~/Images/site.webmanifest">
+
 
     <style>
         /* ==================== NAVBAR ENHANCEMENT ==================== */
@@ -127,10 +134,16 @@
             <div class="container-fluid">
 
                 <!-- Brand -->
-                <a class="navbar-brand fw-bold text-primary"
+                <a class="navbar-brand d-flex align-items-center"
                    asp-area="" asp-controller="Home" asp-action="Index">
-                    Threads
+
+                    <img src="~/Images/logo-remove.png"
+                         alt="InThra Logo"
+                         style="height:40px; width:auto; margin-right:8px;" />
+
+                    <span class="fw-bold text-primary">InThra</span>
                 </a>
+
 
                 <!-- Mobile Toggle -->
                 <button class="navbar-toggler" type="button"

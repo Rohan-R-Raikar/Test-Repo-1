@@ -101,16 +101,26 @@
         }
 
     /* ==================== MODAL ==================== */
+    /* Modal content */
     .story-modal-content {
-        border-radius: 15px;
         overflow: hidden;
     }
 
-    .carousel-caption {
-        background: rgba(0,0,0,0.35);
-        border-radius: 10px;
-        padding: 10px;
+    /* Ensure carousel items take full height */
+    .carousel-item {
+        height: 10%;
     }
+
+    /* Fix carousel inner to fill the height */
+    .carousel-inner {
+        height: 100%;
+    }
+
+        /* Ensure media inside carousel fits available space */
+        .carousel-inner img, .carousel-inner video {
+            object-fit: cover;
+            height: 80%;
+        }
 
     /* ==================== EMPTY STATE ==================== */
     .empty-state {
@@ -321,95 +331,88 @@ else
 <!-- ==================== STORY MODAL ==================== -->
 <div class="modal fade" id="storyModal" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
-        <div class="modal-content story-modal-content">
+        <div class="modal-content story-modal-content" style="margin-top: -1400px;">
             <div class="modal-body p-0">
-                <div id="storyCarousel" class="carousel slide" data-ride="carousel" data-interval="5000">
-                    <div class="carousel-inner"></div>
-                    <a class="carousel-control-prev" href="#storyCarousel" role="button" data-slide="prev">
-                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-                    </a>
-                    <a class="carousel-control-next" href="#storyCarousel" role="button" data-slide="next">
-                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
-                    </a>
+                @* <div class="modal-header">
+                    <button type="button" class="close" aria-label="Close" onclick="refreshPage()">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div> *@
+
+                <!-- Modal Body -->
+                <div class="modal-body p-0">
+                    <div id="storyCarousel" class="carousel slide" data-ride="carousel" data-interval="5000">
+                        <div class="carousel-inner">
+                            <!-- Story items will be appended dynamically here -->
+                        </div>
+                        <a class="carousel-control-prev" href="#storyCarousel" role="button" data-slide="prev">
+                            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                            <span class="visually-hidden">Previous</span>
+                        </a>
+                        <a class="carousel-control-next" href="#storyCarousel" role="button" data-slide="next">
+                            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                            <span class="visually-hidden">Next</span>
+                        </a>
+                    </div>
                 </div>
-            </div>
-            <div class="modal-footer d-flex justify-content-between">
-                <span class="story-username-modal fw-bold"></span>
-                <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">Close</button>
-            </div>
+                </div>
         </div>
     </div>
 </div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.5/signalr.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Function to refresh the page when the close button is clicked
+    function refreshPage() {
+        // Close the modal using Bootstrap's modal API
+        var myModal = new bootstrap.Modal(document.getElementById('storyModal'));
+        myModal.hide();  // This hides the modal
+
+        // Refresh the page
+        location.reload();  // Refresh the current page
+    }
+
+</script>
 <script>
     $(document).ready(function () {
-
         console.log("✅ Document ready");
 
+        // When a story avatar is clicked
         $('.story-avatar').click(function () {
-
-            console.log("🟢 Story avatar clicked");
-            console.log("Clicked element:", this);
-
             var userId = $(this).data('userid');
-            console.log("👤 UserId from data-userid:", userId);
-
             var stories = @Html.Raw(Json.Serialize(Model.FollowedUserStory));
-            console.log("📦 All stories from server:", stories);
-            console.log("📦 Total stories count:", stories.length);
-
             var userStories = stories.filter(s => s.userId === userId);
 
-            console.log("🎯 Filtered stories for this user:", userStories);
-            console.log("🎯 User stories count:", userStories.length);
-
-            if (userStories.length === 0) {
-                console.warn("⚠️ NO STORIES FOUND FOR USER:", userId);
-            }
-
             var carouselInner = $('#storyCarousel .carousel-inner');
-            console.log("🎠 Carousel inner element:", carouselInner);
-
-            carouselInner.empty();
-            console.log("🧹 Carousel cleared");
+            carouselInner.empty(); // Clear previous stories
 
             userStories.forEach((story, index) => {
-
-                console.log(`📖 Processing story #${index}`, story);
-
-                var activeClass = index === 0 ? 'active' : '';
-                console.log("➡️ Active class:", activeClass);
-
+                var activeClass = index === 0 ? 'active' : ''; // Ensure the first item is active
                 var mediaHtml = '';
-                console.log("🎬 MediaType:", story.MediaType);
-                console.log("🎬 MediaUrl:", story.MediaUrl);
 
-    if (story.mediaType === 1) {
-        console.log("🖼️ Image story detected");
-        mediaHtml = `<img src="${story.mediaUrl}" class="d-block w-100" />`;
-    }
-    else if (story.mediaType === 2) {
-        console.log("🎥 Video story detected");
-        mediaHtml = `
-            <video class="d-block w-100" controls autoplay muted>
-                <source src="${story.mediaUrl}" type="video/mp4" />
-            </video>`;
-    }
-    else {
-        console.log("📝 Text-only story detected");
-        mediaHtml = `
-            <div class="d-flex align-items-center justify-content-center text-center p-5"
-                 style="min-height:300px;background:#f8f9fa;">
-                <div>
-                    <h5>${story.storyTitle ?? ''}</h5>
-                    <p>${story.storyBody ?? ''}</p>
-                </div>
-            </div>`;
-    }
+                // Depending on the media type (Image, Video, or Text)
+                if (story.mediaType === 1) {
+                    mediaHtml = `<img src="${story.mediaUrl}" class="d-block w-100" />`;
+                } else if (story.mediaType === 2) {
+                    mediaHtml = `
+                        <video class="d-block w-100" controls autoplay muted>
+                            <source src="${story.mediaUrl}" type="video/mp4" />
+                        </video>`;
+                } else {
+                    mediaHtml = `
+                        <div class="d-flex align-items-center justify-content-center text-center p-5"
+                            style="min-height:300px;background:#f8f9fa;">
+                            <div>
+                                <h5>${story.storyTitle ?? ''}</h5>
+                                <p>${story.storyBody ?? ''}</p>
+                            </div>
+                        </div>`;
+                }
 
-
-                console.log("🧩 Generated mediaHtml:", mediaHtml);
-
+                // Add carousel item for the story
                 carouselInner.append(`
                     <div class="carousel-item ${activeClass}">
                         ${mediaHtml}
@@ -419,26 +422,33 @@ else
                         </div>
                     </div>
                 `);
-
-                console.log("✅ Carousel item appended for index:", index);
             });
 
+            // Set the username for the modal
             if (userStories.length > 0) {
-                console.log("👤 Setting modal username:", userStories[0].UserName);
                 $('#storyModal .story-username-modal').text(userStories[0].UserName);
             }
 
-            console.log("🚀 Opening story modal");
+            // Manually initialize the carousel and show the modal
+            $('#storyCarousel').carousel({
+                interval: 5000,  // Auto-slide interval (adjust as needed)
+                ride: 'carousel' // Start the carousel automatically
+            });
+
+            // Show the modal
             $('#storyModal').modal('show');
 
-            console.log("🎉 Story modal shown successfully");
-        });
+            // Ensure inert is added to disable interaction with background content
+            $('body').attr('inert', '');
 
+            // Close modal when "Close" button is clicked
+            $('.btn-secondary').click(function () {
+                $('#storyModal').modal('hide');
+                $('body').removeAttr('inert'); // Re-enable interaction with body content
+            });
+        });
     });
 </script>
-
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.5/signalr.min.js"></script>
 
 <script>
     let selectedUserId = null;
